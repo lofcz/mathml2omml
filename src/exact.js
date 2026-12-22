@@ -31,6 +31,8 @@ function namesFunction(node) {
 }
 const textOf = (node) =>
   node.type === 'text' ? node.data : (node.children ?? []).map(textOf).join('')
+/** What stands first in a group: MathLive keeps a parenthesis and its content in an `mrow`. */
+const firstToken = (node) => (node?.name === 'mrow' ? firstToken(operands(node)[0]) : node)
 /** A token's text; MathML collapses its white space, a no-break space stays. */
 const token = (node) => textOf(node).replace(/[ \t\r\n]+/g, ' ')
 /** Letters Word writes as their own characters. Exceptions sit outside the Unicode block. */
@@ -105,7 +107,7 @@ const ACCENTS = {
 const WORD_LETTERS = new Set('áäčćďéěíĺľńňóôŕřśšťúůýžźÁÄČĆĎÉĚÍĹĽŃŇÓÔŔŘŚŠŤÚŮÝŽŹ')
 /** `\bar` is a mark of its own width, `\overline` covers what is under it. */
 const BARS = new Set(['¯', '‾', '_', '―', '\u0305'])
-const GROUPS = new Set(['⏞', '⏟', '⏠', '⏡', '⎴', '⎵'])
+const GROUPS = new Set(['⏞', '⏟', '⏠', '⏡', '⎴', '⎵', '⏜', '⏝'])
 /** Arrows Word stretches to the text above or below them. */
 const ARROWS = new Set('←→↔⇐⇒⇔↼↽⇀⇁⇄⇆⇋⇌')
 /** An operator with nothing to draw: function application and its invisible relatives. */
@@ -256,7 +258,7 @@ function row(nodes, style) {
     const applied = isApplication(nodes[index + 1])
     if (applied) index++
     if (applied || namesFunction(node)) {
-      const after = nodes[index + 1]
+      const after = firstToken(nodes[index + 1])
       if (after && !(after.name === 'mo' && /^[([{|⟨)\]},]/.test(token(after).trim())))
         pieces.push(run('\u2009', value('sty', 'p'), style))
     }
@@ -367,7 +369,9 @@ function wordLetter(nodes, index, style) {
 /** `\xrightarrow[below]{above}`: the arrow stands on the line and covers its text. */
 function textOnArrow(node, style) {
   const [base, first, second] = operands(node)
-  const arrow = base?.name === 'mo' && attribute(base, 'minsize') ? token(base).trim() : ''
+  const stretched =
+    base?.name === 'mo' && (attribute(base, 'minsize') || attribute(base, 'stretchy') === 'true')
+  const arrow = stretched ? token(base).trim() : ''
   if (!base || !first || !ARROWS.has(arrow)) return null
   const text = (part) => (part ? serialize(convert(part, style)) : '')
   const below = node.name === 'mover' ? '' : text(first)

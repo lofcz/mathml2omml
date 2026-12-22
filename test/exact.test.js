@@ -139,3 +139,13 @@ test('the class that the types declare is exported', () => {
   converter.run()
   expect(converter.getResult()).toBe(mml2omml(wrapMathMl('<mi>x</mi>')))
 })
+
+test('MathLive groups the argument of a function and stretches the arrow itself', () => {
+  const grouped =
+    '<mrow><mi>f</mi><mo>\u2061</mo></mrow><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow>'
+  expect(exact(grouped)).not.toContain('\u2009')
+  expect(exact('<mover><mo stretchy="true">→</mo><mi>t</mi></mover>')).toContain(
+    '<m:groupChr><m:groupChrPr><m:chr m:val="→"/>'
+  )
+  expect(exact('<mover><mi>x</mi><mo>⏜</mo></mover>')).toContain('<m:chr m:val="⏜"/>')
+})
