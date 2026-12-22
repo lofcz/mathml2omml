@@ -3,6 +3,17 @@ export interface MML2OMMLOptions {
    * Whether to disable XML decoding of input
    */
   disableDecode?: boolean
+  /**
+   * Keep everything the formula shows: letter styles and alphabets, spaces, function names,
+   * phantoms, strikes, accents, stretched arrows, ruled tables and column alignment. Meant for
+   * the MathML of KaTeX and MathLive. Off by default.
+   */
+  exact?: boolean
+  /**
+   * With `exact`: called with the name of each element or value that has no Word counterpart.
+   * Its content stays in the formula.
+   */
+  onUnsupported?: (name: string) => void
 }
 
 /**
@@ -15,6 +26,12 @@ export interface MML2OMMLOptions {
  * @returns OMML string
  */
 export function mml2omml(mmlString: string, options?: MML2OMMLOptions): string
+
+/**
+ * Convert MathML to one exact `m:oMath` per line of the formula (see `exact`). A line ends at
+ * `<mspace linebreak="newline"/>`.
+ */
+export function mml2ommlLines(mmlString: string, options?: Omit<MML2OMMLOptions, 'exact'>): string[]
 
 /**
  * MML2OMML class for converting MathML to OMML

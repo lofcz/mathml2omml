@@ -32,6 +32,23 @@ console.log(omml)
 > </m:oMath>
 ```
 
+### Exact mode
+
+`exact: true` keeps everything the formula shows. It is written for the MathML of KaTeX and
+MathLive: letter styles and alphabets, spaces, function names, phantoms, strikes, accents,
+stretched arrows, ruled tables and column alignment, and accented letters that KaTeX splits.
+
+```js
+mml2omml(mml, {
+  exact: true,
+  // An element without a Word counterpart keeps its content and is reported here.
+  onUnsupported: (name) => console.warn(name)
+})
+
+// One `m:oMath` per line of a formula with line breaks.
+mml2ommlLines(mml)
+```
+
 ## TypeScript Support
 
 This library includes TypeScript definitions:

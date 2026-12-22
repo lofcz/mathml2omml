@@ -17,6 +17,11 @@ function decode(data, options) {
   return options.disableDecode ? data : entities.decodeXML(data)
 }
 
+// Token text is trimmed unless the caller needs its spaces (`\text{ cm}`).
+function trim(data, options) {
+  return options.keepWhitespace ? data : data.trim()
+}
+
 export function parse(html, options = {}) {
   const components = options.components || empty
   const result = []
@@ -114,7 +119,7 @@ export function parse(html, options = {}) {
       // text after a comment must not be discarded (html-parse-stringify#53);
       // XML adaptation: only token elements carry character data
       if (textContainerNames.includes(parent.name)) {
-        const text = html.slice(start, nextMatch ? nextMatch.index : undefined).trim()
+        const text = trim(html.slice(start, nextMatch ? nextMatch.index : undefined), options)
         if (text.length > 0) {
           parent.children.push({
             type: 'text',
@@ -143,7 +148,7 @@ export function parse(html, options = {}) {
       ) {
         // text content runs to the next actual tag match; stray `<`
         // characters in between are part of the text
-        const data = html.slice(start, nextMatch ? nextMatch.index : undefined).trim()
+        const data = trim(html.slice(start, nextMatch ? nextMatch.index : undefined), options)
         current.children.push({
           type: 'text',
           data: decode(data, options)
@@ -186,7 +191,7 @@ export function parse(html, options = {}) {
         let data = html.slice(start, end === -1 ? undefined : end)
         // if a node is nothing but whitespace, collapse it as the spec states:
         // https://www.w3.org/TR/html4/struct/text.html#h-9.1
-        if (whitespaceRE.test(data)) {
+        if (whitespaceRE.test(data) && !options.keepWhitespace) {
           data = ' '
         }
         // don't add whitespace-only text nodes if they would be trailing text nodes

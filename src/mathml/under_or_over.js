@@ -14,6 +14,12 @@ const UPPER_COMBINATION = {
   '\u2192': '\u20D7', // arrow right
   '\u27F6': '\u20D7', // arrow right, long
   '\u00B4': '\u0301', // accute
+  '\u02CA': '\u0301', // accute, modifier letter
+  '\u02CB': '\u0300', // grave, modifier letter
+  '\u02C6': '\u0302', // circumflex, modifier letter
+  '\u02C9': '\u0304', // macron, modifier letter
+  '\u02DA': '\u030A', // ring above
+  '\u203E': '\u0305', // overline
   '\u02DD': '\u030B', // accute, double
   '\u02D8': '\u0306', // breve
   ˇ: '\u030C', // caron
