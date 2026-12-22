@@ -2,7 +2,7 @@
  * The exact mode: MathML as KaTeX and MathLive write it, to Word formulas that keep what the
  * formula shows. Every output is checked against the ECMA-376 content models.
  */
-import { mml2omml, mml2ommlLines } from '../src/index.js'
+import { MML2OMML, mml2omml, mml2ommlLines } from '../src/index.js'
 import { validateOmml, wrapMathMl } from './ecma-schema-helper.js'
 
 const exact = (mml, options) => {
@@ -132,4 +132,10 @@ test.each([
   const omml = mml2omml(wrapMathMl(`<mover accent="true"><mi>x</mi><mo>${mark}</mo></mover>`))
   validateOmml(omml, mark)
   expect(omml).toContain(`<m:chr m:val="${combining}"/>`)
+})
+
+test('the class that the types declare is exported', () => {
+  const converter = new MML2OMML(wrapMathMl('<mi>x</mi>'))
+  converter.run()
+  expect(converter.getResult()).toBe(mml2omml(wrapMathMl('<mi>x</mi>')))
 })
